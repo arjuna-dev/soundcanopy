@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canopy · Fieldwork</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071c1b;color:#f5f1de;font:15px/1.5 system-ui,sans-serif;--fog:#a7c9bc;--gold:#ffbf87;--line:#2c4741;--mint:#c5efcd;--ink:#09221f}
+main{max-width:1350px;width:93%;margin:24px auto 50px}
+header,.row,.tools,.transport,.readout,.volume,header div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}header div{gap:20px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 40px/1.1 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:clamp(34px,3.3vw,51px)}h3{font-size:26px}
+small,.tag,output,time,.num{font:12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--fog)}
+.tag,small{text-transform:uppercase;font-size:11px}.tag{color:var(--gold)}
+button{background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:enabled,a{color:var(--gold)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 285px;gap:3vw;margin-top:31px}
+nav button{display:flex;align-items:center;text-align:left;gap:13px;width:100%;padding:14px 9px;border-bottom:1px solid var(--line)}
+nav button[aria-pressed=true]{color:var(--mint);background:#173a32;border-radius:6px;border-color:transparent}
+nav button[aria-pressed=true] .num{color:var(--gold)}nav small{display:block;margin-bottom:13px}
+p{color:#b5d1c6;line-height:1.56}#description{margin:12px 0 20px;min-height:48px}
+#part{margin-bottom:10px}.screen{position:relative;background:#0c2926;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(200px,30vh,340px)}.readout{position:absolute;inset:13px 14px auto;pointer-events:none}
+.readout span{padding:5px 9px;background:#06211ee0;border-radius:4px;font:13px ui-monospace,monospace;color:var(--mint)}
+#seek{width:100%;margin:12px 0 0}input[type=range]{height:16px;accent-color:var(--mint);cursor:pointer;margin:0;min-width:0}
+.transport{margin:7px 0 23px}.tools{justify-content:start;gap:16px}#play{background:var(--mint);color:var(--ink);width:48px;height:48px;border-radius:50%;font-size:19px}
+#restart{font-size:23px}#magic,#loop{border:1px solid #53716a;border-radius:28px;padding:9px 15px;font-size:14px;white-space:nowrap}
+#magic[aria-pressed=true],#loop[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:transparent}
+#status{color:var(--gold);font-size:13px;min-height:20px;margin:10px 0}
+aside{padding-left:24px;border-left:1px solid var(--line)}#reset{font-size:13px;text-decoration:underline;color:var(--fog)}
+.volume{display:grid;grid-template-columns:1fr 68px;gap:4px 6px;margin:14px 0;font-size:14px}.volume input{grid-column:1/3;width:100%}output{white-space:nowrap;text-align:right;color:var(--mint)}
+#mix{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.hint{font-size:13px;color:var(--fog);margin:12px 0}
+#settings .volume{margin:16px 0}details{margin:25px 0;border-top:1px solid var(--line);padding:15px 0;font-size:14px}summary{cursor:pointer;color:var(--fog)}details p{margin:12px 0;max-width:840px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fog);font-size:12px}
+svg{width:62px;stroke:var(--mint);fill:none;stroke-width:1.5;stroke-linecap:round}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 260px}nav{grid-column:1/3;display:flex;overflow:auto;gap:7px}nav small{display:none}nav button{width:auto;white-space:nowrap;background:#112f2b;border-radius:5px;padding:10px 12px}.transport{flex-wrap:wrap}}
+@media(max-width:720px){main{width:91%;margin:18px auto}.layout{display:block;margin-top:18px}nav{margin-bottom:22px}aside{padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}h1{font-size:33px}header div{gap:10px}svg{width:43px}header small{display:none}.tools{gap:11px}#magic,#loop{padding:8px 13px}.transport{gap:10px}canvas{height:190px}#description{min-height:0}.readout{gap:4px;inset:9px 6px auto}.readout span{font-size:11px}.volume{font-size:13px}#mix{column-gap:14px}}
+</style></head>
+<body><main>
+<header><div><svg viewBox="0 0 65 46" aria-hidden="true"><path d="M2 29Q13 4 22 28Q33 1 48 15M19 39Q27 21 37 34Q48 11 63 23"/><path stroke="#ffbf87" d="M34 8Q41 0 55 6"/></svg><h1>Fieldwork</h1></div><small>Canopy &nbsp; / &nbsp; Study 03 &nbsp; · &nbsp; It’s Snowing!</small></header>
+<div class="layout"><nav aria-label="Choose an experiment"><small>Listening order</small></nav>
+<article><div class="tag" id="part"></div><h2></h2><p id="description"></p>
+<div class="screen"><canvas width="1100" height="450" aria-label="Live spectrogram"></canvas><div class="readout"><span id="bar"></span><span id="note"></span></div></div>
+<input type="range" id="seek" min="0" step=".01" value="0" aria-label="Section position">
+<div class="transport"><div class="tools"><button id="play" aria-label="Play">▶</button><button id="restart" aria-label="Restart section">↺</button><time></time></div><div class="tools"><button id="loop" aria-pressed="false">Loop</button><button id="magic" aria-pressed="false">Magic Pause</button></div></div>
+<p id="status" aria-live="polite"></p><div id="mix"></div></article>
+<aside><div class="row"><h3>Sound controls</h3><button id="reset">Reset all</button></div><div id="settings"></div><p class="hint" id="hint"></p></aside>
+</div>
+<details><summary>Listening guide and field recordings</summary>
+<p>The first call is the original spectral drawing. Everything after it starts with recorded birds, wind, waves and rain. Pick any section to play it. Loop repeats that section. Settings carry across sections. Only the relevant controls are shown.</p>
+<p>For an exposed chord, select Wind choir, lower Melody and raise Harmony. Focus sets how tightly the wind is filtered. A very narrow band sings clearly but loses some of the gust. If a gust has little energy around a pitch, that voice can still sound faint.</p>
+<p>In Spectral relay, Reach limits how many semitones a nearby band may travel. Gain brings those bands forward. The counter shows how often another band takes over. Humanize varies the placement of events on the beat. The default score is on a strict grid.</p>
+<p>Magic Pause holds the current pitch targets while the song clock continues. Wind bands spread, the relay releases its pitch shifts into the background, and birds and drops return to free timing. Release to rejoin the current bar. First call is fixed.</p>
+<p>Sources from <a href="https://github.com/karolpiczak/ESC-50/blob/master/LICENSE">Karol J. Piczak’s ESC 50 clip credits</a>. The individual recordings below are listed as CC0. These excerpts were trimmed, filtered, retuned and layered.</p><pre>@CREDITS@</pre></details>
+</main>
+<script id="engine">@ENGINE@</script>
+<script>
+const raw=@DATA@
+const $=s=>document.querySelector(s),cfg={...defaults},seek=$('#seek'),play=$('#play'),magic=$('#magic'),loop=$('#loop')
+let id=0,beat=0,on=false,hold=false,repeat=false,ctx,ready,node,analyser,loading=false,serial=0
+const buttons=parts.map(([title],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span class="num">0'+(i+1)+'</span>'+title
+ b.onclick=()=>start(i,0)
+ $('nav').append(b);return b
+})
+const options={
+ tempo:['Tempo',84,144,' bpm'],human:['Humanize',0,100],bed:['Independent field',0,130],
+ melody:['Melody',0,170],chords:['Harmony',0,180],bass:['Bass',0,160],birds:['Bird level',0,140],
+ density:['Flock density',0,100],tuning:['Pitch lock',0,100],rhythm:['Rain accents',0,140],
+ focus:['Focus',0,100],resonance:['Resonance',0,140],reach:['Reach',0,6,' st'],boost:['Band gain',0,150],relay:['Relay level',0,140]}
+function send(d){node?.port.postMessage(d)}
+function slider(key,parent){
+ const [name,min,max,unit='%']=options[key],el=document.createElement('label')
+ el.className='volume';el.innerHTML=name+'<output></output><input aria-label="'+name+'" type="range" min="'+min+'" max="'+max+'" value="'+cfg[key]+'">'
+ const range=el.querySelector('input'),out=el.querySelector('output')
+ out.value=cfg[key]+unit
+ range.oninput=()=>{cfg[key]=+range.value;out.value=cfg[key]+unit;send({cfg});position()}
+ $(parent).append(el)
+}
+function display(){
+ const [name,desc,len,m='']=parts[id]
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===id))
+ $('h2').textContent=name;$('#description').textContent=desc;seek.max=len
+ $('#part').textContent='0'+(id+1)+'   /   '+(id===0?'Prologue':len/4+' bars')
+ $('#mix').replaceChildren();$('#settings').replaceChildren()
+ const fields=['tempo','bed']
+ if(/[avr]/.test(m))fields.push('human')
+ if(/[av]/.test(m))fields.push('tuning')
+ if(m.includes('a'))fields.push('density')
+ if(/[wm]/.test(m))fields.push('focus')
+ if(m.includes('d'))fields.push('reach','boost')
+ fields.forEach(k=>slider(k,'#settings'))
+ const mix=[]
+ if(/[vwdm]/.test(m))mix.push('melody')
+ if(/[awdm]/.test(m))mix.push('chords')
+ if(/[wdm]/.test(m))mix.push('bass')
+ if(/[av]/.test(m))mix.push('birds')
+ if(m.includes('r'))mix.push('rhythm')
+ if(/[wm]/.test(m))mix.push('resonance')
+ if(m.includes('d'))mix.push('relay')
+ mix.forEach(k=>slider(k,'#mix'))
+ $('#hint').textContent=['Set the tempo and background level for the studies that follow. First call keeps its original timing.','Pitch lock steadies each call around its chord note. At zero, the original bends remain.','Pitch lock keeps the melody clear. Lower it for wilder calls.','Lower Melody to zero to hear just the chord and bass.','Listen for the roof on beats one and three, then the canvas on two and four.','Reach is the maximum shift in semitones. Set it to zero to hear the original bands.','Raise Harmony to follow the chord changes. More focus makes each note narrower.','Lower the rain to compare the two groups of birds.','All layers share one beat. Use the level controls to isolate them.'][id]
+ magic.disabled=!id
+ position();state()
+}
+function state(){
+ play.textContent=loading?'…':on?'Ⅱ':'▶';play.setAttribute('aria-label',on?'Pause':'Play')
+ magic.textContent=hold?'Release notes':'Magic Pause';magic.setAttribute('aria-pressed',hold)
+ loop.setAttribute('aria-pressed',repeat)
+ $('#status').textContent=loading?'Preparing field recordings…':hold?(on?'Pitches held · The field continues':'Pitches held · Playback paused'):!id?'Select a study or play from the beginning.':on?'Live spectrogram · Low sounds at the bottom':'Press play to listen.'
+}
+function stamp(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
+const names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
+function position(d){
+ seek.value=beat
+ const scale=60/(id?cfg.tempo:108)
+ $('time').textContent=stamp(beat*scale)+' / '+stamp(parts[id][2]*scale)
+ $('#bar').textContent=id?'Bar '+Math.min(parts[id][2]/4,1+Math.floor(beat/4))+' of '+parts[id][2]/4:'First call'
+ const m=parts[id][3]||''
+ $('#note').textContent=!id?'108 BPM':hold?'Held':m==='r'?'Beat '+(1+Math.floor(beat)%4):!d?'Ready':(m==='v'?'':d.chord+'  ')+(m==='a'?'':'·  '+names[d.lead%12])+(m.includes('d')?'  /  '+d.swaps+' swaps':'')
+}
+function receive({data:d}){
+ if(!on||d.serial!==serial)return
+ beat=d.beat
+ if(id!==d.id){id=d.id;display();buttons[id].scrollIntoView({block:'nearest',inline:'nearest'})}
+ if(d.end){on=false;state()}
+ position(d)
+}
+async function setup(){
+ let threaded=false
+ try{await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent($('#engine').textContent));threaded=true}catch(e){console.info('Using local playback')}
+ const bank=decode(raw.bank)
+ if(threaded){
+  node=new AudioWorkletNode(ctx,'fieldwork',{numberOfInputs:0,outputChannelCount:[2]})
+  node.port.postMessage({bank,pitches:raw.pitches,contours:raw.contours},Object.values(bank).map(a=>a.buffer))
+ }else{
+  const e=new Forest(bank,raw.pitches,raw.contours)
+  node=ctx.createScriptProcessor(2048,0,2);node.port={postMessage:d=>control(e,d)}
+  node.onaudioprocess=ev=>{if(e.play){stereo(e,ev.outputBuffer.getChannelData(0),ev.outputBuffer.getChannelData(1));receive({data:report(e)});if(e.end)e.play=false}}
+ }
+ node.port.onmessage=receive
+ analyser=ctx.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=.48
+ node.connect(analyser).connect(ctx.destination)
+}
+async function start(section,at){
+ const ticket=++serial
+ on=true;loading=!node
+ if(!node)g.clearRect(0,0,1100,450);if(section!=null){id=section;beat=at;hold=false;display();g.clearRect(0,0,1100,450)}
+ state()
+ try{
+  ctx??=new AudioContext({sampleRate:48000});await ctx.resume()
+  ready??=setup();await ready
+  if(ticket!==serial)return
+  loading=false;send({serial,play:true,loop:repeat,hold,cfg,...(section==null?{}:{id,beat})});state()
+ }catch(e){console.error(e);loading=on=false;state();$('#status').textContent='Audio could not start. Open the file in Chrome.'}
+}
+play.onclick=()=>{if(on){on=false;loading=false;send({play:false,serial:++serial});state()}else if(beat>=parts[id][2])start(0,0);else if(!node)start(id,beat);else start()}
+$('#restart').onclick=()=>start(id,0)
+seek.oninput=()=>{beat=+seek.value;if(node)send({id,beat,serial:++serial});position()}
+loop.onclick=()=>{repeat=!repeat;send({loop:repeat});state()}
+magic.onclick=()=>{hold=!hold;send({hold});state();position()}
+$('#reset').onclick=()=>{Object.assign(cfg,defaults);send({cfg});display()}
+const canvas=$('canvas'),g=canvas.getContext('2d'),freq=new Float32Array(2048),strip=g.createImageData(5,450)
+function trace(){
+ if(on&&analyser){
+  analyser.getFloatFrequencyData(freq);g.drawImage(canvas,-5,0)
+  for(let y=0;y<450;y++){
+   const k=11000*(45/11000)**(y/449)*4096/48000,i=Math.floor(k)
+   const v=clamp((freq[i]+(freq[i+1]-freq[i])*(k-i)+85)/56)
+   for(let j=0;j<5;j++){const p=(y*5+j)*4;strip.data[p]=6+252*v**2;strip.data[p+1]=28+187*Math.sin(v*1.86);strip.data[p+2]=27+147*Math.sin(v*2.61);strip.data[p+3]=255}
+  }
+  g.putImageData(strip,1095,0)
+ }
+ requestAnimationFrame(trace)
+}
+const preview=new Image()
+preview.onload=()=>{if(!on&&!id&&!beat)g.drawImage(preview,0,0,1100,450)}
+preview.src='data:image/jpeg;base64,@PREVIEW@'
+display();trace()
+</script></body></html>
