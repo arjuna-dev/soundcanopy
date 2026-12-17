@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy · 108 BPM</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#081918;--gold:#ffb27d;--text:#fff2d7;--sage:#a9c8b8;--line:#2d4640}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1230px;width:90%;margin:auto;padding:clamp(20px,4.3vh,60px) 0 50px}
+header,.bar,.chapters,.compare,.transport,.meta,.group,.notes{display:flex;align-items:center}
+header,.bar,.compare{justify-content:space-between;gap:20px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 36px/1.15 Georgia,serif}
+h1{font-size:clamp(54px,6.2vw,90px);letter-spacing:-.05em}
+.meta,.counter,.label,.chapters small,.axis,summary{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+.meta{gap:19px;white-space:nowrap;color:var(--sage)}
+.meta i{width:4px;height:4px;background:var(--gold);border-radius:50%}
+header svg{width:112px;height:56px;margin:0 0 -2px 24px}
+button{background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.chapters{margin:32px 0 10px;align-items:stretch}
+.chapters button{border-left:1px solid var(--line);padding:5px 0 5px 14px;text-align:left;font:20px Georgia,serif;display:flex;align-items:center;gap:14px}
+.chapters button.active,.chapters button:hover{color:var(--gold);border-color:var(--gold)}
+.chapters small{color:var(--sage);font-size:11px}
+.cover{position:relative;height:clamp(195px,32vh,365px);background:#0a1d1d}
+.cover img{display:block;height:100%;width:100%;pointer-events:none}
+#ending{position:absolute;right:0;top:0;width:var(--p3)}
+.rule{position:absolute;width:1px;top:0;bottom:0;background:#ffffef66}
+#playhead{width:2px;background:#fff6de;box-shadow:0 0 12px #081918}
+#playhead:before{content:'';position:absolute;left:-4px;top:-1px;width:10px;height:10px;background:#fff6de;clip-path:polygon(0 0,100% 0,50% 100%)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
+.cover:focus-within{outline:1px solid var(--sage);outline-offset:4px}
+.axis{position:absolute;right:calc(100% + 8px);font-size:10px;color:#86ad9e;transform:translateY(-50%);letter-spacing:0}
+.bar{padding:18px 0 23px;border-bottom:1px solid var(--line)}
+.transport{gap:18px}.counter{color:var(--sage);font-size:13px}.counter b{color:var(--text);font-weight:500}
+#play{height:54px;width:54px;border-radius:50%;background:var(--text);color:var(--ink);display:grid;place-items:center}
+#play:hover{background:var(--gold)}#play svg{width:23px;fill:currentColor}
+#restart{line-height:1;display:grid;place-items:center;color:var(--sage);width:25px;height:42px}
+#restart:hover{color:var(--text)}
+#cue{font:italic 19px Georgia,serif;color:var(--sage);text-align:right}
+.compare{padding-top:29px}.label{color:var(--gold);margin-bottom:8px}h2{font-size:31px}
+.group{gap:5px;background:#122a27;padding:5px;border-radius:10px}
+.group button{padding:10px 19px;color:#c6dfd1;border-radius:6px;font-size:15px}
+.group button:hover{background:#1d3834}
+.group [aria-pressed=true],.group [aria-pressed=true]:hover{background:var(--text);color:var(--ink)}
+#desc{max-width:820px;margin-top:14px;color:#bdcfc5;font-size:16px;min-height:3em}
+details{margin-top:23px;border-top:1px solid var(--line);padding-top:20px;color:var(--sage)}
+summary{cursor:pointer;display:inline-flex;gap:13px;align-items:center}
+summary::-webkit-details-marker{display:none}summary:before{content:'+';font-size:18px;color:var(--gold)}
+details[open] summary:before{content:'×'}
+.notes{align-items:start;gap:36px;margin:25px 0 10px}.notes div{flex:1}h3{font-size:23px;color:var(--text);margin-bottom:10px}
+.notes p{margin-bottom:12px;font-size:15px}.notes strong{color:var(--text);font-weight:500}
+@media(max-width:850px){
+ .compare,.notes{flex-direction:column;align-items:flex-start;gap:17px}
+ .axis{display:none}.chapters button{display:block;font-size:17px}.chapters small{display:block;margin-bottom:4px}
+ .meta{font-size:10px;gap:10px}header svg{display:none}.group{width:100%}.group button{flex:1;white-space:nowrap;padding:11px 4px}
+ .notes{gap:15px}#desc{min-height:0}
+}
+@media(max-width:530px){
+ header{align-items:end;gap:4px}.meta{flex-direction:column;align-items:end;gap:1px;margin-bottom:7px}.meta i{display:none}
+ .chapters{margin-top:21px}.chapters button{padding-left:6px;font-size:15px}.chapters small{font-size:10px}
+ .cover{height:208px}.bar{gap:8px;flex-wrap:wrap;padding:15px 0}.transport{gap:12px}#cue{font-size:15px;max-width:35%}
+ #play{width:45px;height:45px}.counter{font-size:11px;letter-spacing:0}
+ h2{font-size:27px}.group button{font-size:14px}.compare{padding-top:22px}#desc{font-size:15px}
+}
+</style></head>
+<body><main>
+<header><h1>Canopy<svg viewBox="0 0 128 58" fill="none" stroke-linecap="round" aria-hidden="true">__BIRD__</svg></h1>
+<div class="meta"><span>__BPM__ BPM</span><i></i><span>C major</span><i></i><span>Stereo</span></div></header>
+<nav class="chapters" aria-label="Jump to a section">
+<button class="active" style="width:var(--p1)"><small>0:00</small>First call</button>
+<button style="width:var(--p2)"><small>__T2__</small>Promenade</button>
+<button style="width:var(--p3)"><small>__T3__</small>Motion</button></nav>
+<div class="cover">
+<img src="data:image/jpeg;base64,__PRINT__" alt="Spectrogram of the whole piece. High notes are at the top. Bright marks are louder.">
+<img id="ending" alt="" hidden style="display:none">
+<div class="rule" style="left:var(--p1)"></div><div class="rule" style="left:calc(100% - var(--p3))"></div>
+<div class="axis" style="top:10.4%">8k</div><div class="axis" style="top:34.7%">2k</div>
+<div class="axis" style="top:59%">500</div><div class="axis" style="top:87.1%">100</div>
+<div id="playhead" class="rule"></div>
+<input type="range" id="seek" aria-label="Playback position" min="0" max="1000" step=".01" value="0">
+</div>
+<div class="bar"><div class="transport">
+<button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="icon" d="M6 3L21 12L6 21Z"/></svg></button>
+<button id="restart" aria-label="Return to start"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 1 6"/></svg></button>
+<div class="counter"><b id="clock">0:00</b> &nbsp;/&nbsp; __TOTAL__</div></div><span id="cue">A single bird</span></div>
+<section class="compare"><div><div class="label">Part III &nbsp; / &nbsp; Listening test</div><h2>Same forest, different motion</h2></div>
+<div class="group" role="group" aria-label="Choose a version of the final section">
+<button aria-pressed="true">Scan</button><button aria-pressed="false">Still</button><button aria-pressed="false">Phase</button><button aria-pressed="false">Two ears</button>
+</div></section>
+<p id="desc" aria-live="polite">Tiny pieces of water and wind play forward and backward at the speed of each note. Choose Still to stop the motion. Switching versions keeps your place in the phrase.</p>
+<details><summary>Score and listening notes</summary>
+<div class="notes">
+<div><h3>First call</h3><p>The drawing begins with four curves. More birds answer across the stereo field. A rising scale pulls apart into clusters, then cuts to silence. The first call returns with its original echoes.</p><p>In the picture, the brightest lines are the loudest. Pitch rises from bottom to top. Click anywhere to listen from there.</p></div>
+<div><h3>Promenade</h3><p>I traced the voice and guitar from 3:37 to 4:06 in your recording. The singing starts on A and G, turns through B, then answers on E and D. It climbs from C3 to a held C4. The second pass has a higher bird answering the lead.</p><p><strong>C &nbsp; Fmaj7 &nbsp; C &nbsp; Fmaj7</strong><br>Eight beats each. The F voicing has an audible E natural and a low C.</p><p><strong>Fmaj7 &nbsp; C &nbsp; G &nbsp; Dm7 &nbsp; Am &nbsp; Fmaj7 &nbsp; Em &nbsp; C</strong><br>Two beats per change, then the C rings out with a touch of D. The recorded pitches fit the open shapes. The actual capo position is uncertain.</p></div>
+<div><h3>Motion</h3><p>The first phrase forms at __T4__, stops at __T5__ and returns at __T6__. Listen for the drops continuing in the same places as you change versions.</p><p>Scan moves small pieces of water. Phase turns the waves within selected frequency bands. Two ears shifts them in opposite directions in each ear. Use stereo headphones for this quieter effect.</p><p>All sounds were drawn in code. The recording supplied the score only.</p></div>
+</div></details>
+</main>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const beat=60/__BPM__,start=__SONG__*beat,woods=__WOODS__*beat,duration=__END__*beat;
+[ start, woods-start, duration-woods ].forEach((s,i)=>document.documentElement.style.setProperty('--p'+(i+1),s/duration*100+'%'));
+const seek=$('#seek'),play=$('#play'),modes=all('.group button'),chapters=all('nav button');
+seek.max=duration;
+const audioData=__AUDIO__, prints=__VIEWS__;
+const descriptions=[$('#desc').textContent,
+'Only the original wind, rain, water, insects and distant calls remain. Switch back to Scan during a phrase to hear the water begin to sing.',
+'Each pixel keeps its original brightness in the short spectrogram. Only the timing of the waves changes. Listen for a thin, buzzing outline of the voice.',
+'Use stereo headphones. Opposite shifts in each ear make selected bands of rain feel wider. The melody is faint and may disappear through speakers.'];
+let context,ready,tracks=[],sources=[],gains=[],mode=0,position=0,zero=0,playing=false,token=0;
+function time(){return playing?Math.max(0,Math.min(duration,context.currentTime-zero)):position}
+function fmt(t){const a=Math.floor(t+.0001);return Math.floor(a/60)+':'+String(a%60).padStart(2,'0')}
+function stop(){
+ token++;position=time();playing=false;
+ for(const node of sources){try{node.stop()}catch(e){}}
+ sources=[];gains=[];
+}
+async function run(at){
+ stop();position=at>=duration?0:Math.max(0,at);const id=token;
+ try {
+ if(!context)context=new AudioContext({sampleRate:48000});
+ await context.resume();
+ if(!ready) ready=Promise.all(audioData.map(async text=>{
+ const bytes=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+ return context.decodeAudioData(bytes.buffer);
+ }));
+ tracks=await ready;
+ if(token!==id)return;
+ zero=context.currentTime+.023-position;
+ tracks.forEach((buf,i)=>{
+  const source=context.createBufferSource(),g=context.createGain(),offset=i===0?0:woods;
+  source.buffer=buf;source.connect(g);g.connect(context.destination);
+  g.gain.value=i===mode?1:0;
+  if(position<woods && i===0 && mode!==0){
+    g.gain.value=1;g.gain.setValueAtTime(1,zero+woods);g.gain.linearRampToValueAtTime(0,zero+woods+.035);
+  }
+  if(position<woods && i>0 && i===mode){
+    g.gain.value=0;g.gain.setValueAtTime(0,zero+woods);g.gain.linearRampToValueAtTime(1,zero+woods+.035);
+  }
+  source.start(zero+Math.max(position,offset),Math.max(0,position-offset));sources.push(source);gains.push(g);
+ });
+ playing=true;
+ } catch(e){$('#desc').textContent='Audio could not start here. Open this file in a recent browser or play Canopy.wav.';console.error(e)}
+}
+function toggle(){if(playing)stop();else run(position)}
+play.onclick=toggle;
+$('#restart').onclick=()=>{if(playing)run(0);else{stop();position=0}};
+chapters.forEach((el,i)=>el.onclick=()=>run([0,start,woods][i]));
+let dragging=false,resume=false;
+seek.oninput=()=>{if(!dragging){resume=playing;stop();dragging=true}position=+seek.value};
+seek.onchange=()=>{dragging=false;if(resume)run(position)};
+function choose(k){
+ mode=k;
+ modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===mode)));
+ $('#desc').textContent=descriptions[k];
+ const end=$('#ending');end.style.display=k?'block':'none';
+ if(k)end.src='data:image/jpeg;base64,'+prints[k-1];
+ if(time()<woods || time()>woods+74*beat){run(woods+20*beat);return}
+ if(!playing){run(position);return}
+ const now=context.currentTime;
+ gains.forEach((g,i)=>{
+ const p=g.gain;
+ if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);else{const current=p.value;p.cancelScheduledValues(now);p.setValueAtTime(current,now)}
+ p.linearRampToValueAtTime(i===mode?1:0,now+.055);
+ });
+}
+modes.forEach((b,i)=>b.onclick=()=>choose(i));
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,button,summary')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if('1234'.includes(e.key)&&e.key.length===1)choose(+e.key-1);
+});
+function paint(){
+ const t=time(),b=t/beat,idx=t<start?0:t<woods?1:2;
+ if(t>=duration && playing)stop();
+ $('#icon').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12L6 21Z');
+ play.setAttribute('aria-label',playing?'Pause':'Play');
+ $('#playhead').style.left=(100*t/duration)+'%';
+ if(!dragging)seek.value=t;
+ $('#clock').textContent=fmt(t);
+ chapters.forEach((el,i)=>el.classList.toggle('active',idx===i));
+ let cue=b<2.4?'A single bird':b<11?'The flock':b<38.5?'Rising scale':b<40?'Silence':b<__SONG__?'The first call returns':b<__SONG__+32?'Voice and water':b<__SONG__+46?'The climb':b<__WOODS__?'A held C':'The forest';
+ const m=b-__WOODS__;
+ if(idx===2 && mode!==1 && ((m>=8&&m<16)||(m>=20&&m<74&&!(m>=34.9&&m<35.9))))cue=['Scanning the water','','Waves in step','Between the ears'][mode];
+ if(m>=79.5)cue='Last call';
+ $('#cue').textContent=cue;
+ requestAnimationFrame(paint)
+}
+paint();
+</script></body></html>

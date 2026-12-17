@@ -1,0 +1,46 @@
+def align(field,f,v):
+    """Paint only phase into a complex spectrogram. The magnitude of every
+    input pixel remains fixed. When motion ceases the untouched phases give
+    back the field. The final audio can show lines under a longer FFT.
+    """
+    n=512
+    h=n//8
+    window=signal.windows.hann(n,sym=False).astype('f')
+    bins=np.arange(n//2+1)*SR/n
+    centers=np.arange(0,len(field),h)
+    rates=f[centers].astype('d')
+    weight=v[centers]
+    phi=TAU*h/SR*(np.cumsum(rates,axis=0)-.5*rates)
+    pad=np.pad(field,((n//2,n//2),(0,0)))
+    out=np.zeros_like(pad)
+    parity=(-1.)**np.arange(n//2+1)
+    for a in range(0,len(centers),768):
+        sel=slice(a,a+768)
+        idx=centers[sel,None]+np.arange(n)
+        # Compete for pixels. One ridge owns a pixel at any given time.
+        mask=np.zeros((len(idx),len(bins)))
+        angle=np.zeros_like(mask)
+        for c in [0,1,2,3]:
+            for k in range(1,[6,4,3,2][c]+1):
+                u=rates[sel,c,None]*k
+                d=(bins-u)/(SR/n)
+                m=weight[sel,c,None]*[1,.77,.70,.73][c]*np.exp(-.5*(d/.97)**2)*k**(-.26)
+                m[:,0]=0
+                m[:,-1]=0
+                take=m>mask
+                mask[take]=m[take]
+                theta=phi[sel,c,None]*k+1.37*k*k+2.29*c
+                angle=np.where(take,theta,angle)
+        for ear in range(2):
+            z=fft.rfft(pad[idx,ear]*window,axis=1)
+            # Take the shortest arc around the circle to the new phase.
+            change=np.angle(np.exp(1j*(angle+ear*.29))*parity*z.conj())
+            moved=z*np.exp(1j*mask*change)
+            assert np.max(abs(abs(moved)-abs(z)))<.0001
+            patch=fft.irfft(moved,axis=1)*window/3
+            for offset in range(n//h):
+                p=patch[offset::n//h].reshape(-1)
+                i=(a+offset)*h
+                out[i:i+len(p),ear]+=p
+    return out[n//2:n//2+len(field)]
+

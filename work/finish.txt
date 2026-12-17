@@ -1,0 +1,45 @@
+
+def jpeg(im):
+    b=io.BytesIO()
+    im.save(b,format='JPEG',quality=92,subsampling=0)
+    return base64.b64encode(b.getvalue()).decode()
+def encode(x):
+    # A seek table in the temporary MP3 preserves encoder trim.
+    # FLAC is a lossless fallback on machines without ffmpeg.
+    if not shutil.which('ffmpeg'):
+        buffer=io.BytesIO()
+        sf.write(buffer,x,SR,format='FLAC',subtype='PCM_16')
+        return base64.b64encode(buffer.getvalue()).decode()
+    with tempfile.TemporaryDirectory() as d:
+        target=Path(d)/'part.mp3'
+        subprocess.run(['ffmpeg','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','2',
+            '-i','pipe:0','-codec:a','libmp3lame','-b:a','256k',str(target)],
+            input=x.astype('<f').tobytes(),check=True)
+        return base64.b64encode(target.read_bytes()).decode()
+def icon():
+    paths=[]
+    for t,d,p,amp in CALLS[0]:
+        u=np.linspace(0,1,64)
+        f=PchipInterpolator(np.linspace(0,1,len(p)),p)(u)
+        coords=' '.join(f'{x:.1f},{y:.1f}' for x,y in zip(202*(t+d*u)+2,53-(f-1300)*.036))
+        paths.append(f'<polyline points="{coords}" stroke="#ffb27d" opacity="{amp}" stroke-width="2.1"/>')
+    return ''.join(paths)
+def player(piece,versions,main):
+    swaps=[jpeg(spectrum(x,round(main.width*(END-WOODS)/END),main.height)) for x in versions[1:]]
+    page=PLAYER
+    data={'BPM':BPM,'SONG':SONG,'WOODS':WOODS,'END':END,'TOTAL':stamp(END*B),
+          'BIRD':icon(),'PRINT':jpeg(main),'VIEWS':json.dumps(swaps),
+          'AUDIO':json.dumps([encode(x) for x in [piece,*versions[1:]]])}
+    for j,b in enumerate([SONG,WOODS,WOODS+8,WOODS+16,WOODS+20],2):
+        data['T'+str(j)]=stamp(b*B)
+    for k,v in data.items(): page=page.replace('__'+k+'__',str(v))
+    (OUT/'Canopy.html').write_text(page,encoding='utf8')
+
+if __name__=='__main__':
+    start=time.monotonic()
+    piece,versions=arrange()
+    sf.write(OUT/'Canopy.wav',piece,SR,subtype='PCM_24')
+    print('Printing the spectrogram and packing the player',flush=True)
+    main=print_score(piece,versions)
+    player(piece,versions,main)
+    print(f'Canopy at {BPM} BPM. Rendered in {time.monotonic()-start:.1f} seconds.')
