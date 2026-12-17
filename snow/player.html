@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canopy · It's Snowing!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091820;color:#eff6f6;font:16px/1.5 system-ui,sans-serif;--blue:#a6ddee;--line:#2a424e;--dim:#a4beca;--sun:#ffd5a6}
+main{width:min(1120px,91vw);margin:4vh auto}header,nav,.row,.controls,.buttons,.setting{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,p{margin:0}h1,h2{font:normal clamp(42px,6vw,73px)/1.1 Georgia,serif;letter-spacing:-.042em}h2{font-size:26px;letter-spacing:-.02em}
+small,.caps,time,output{font:12px/1.5 ui-monospace,monospace;letter-spacing:.09em;color:var(--dim);text-transform:uppercase}.caps{color:var(--blue);margin-bottom:8px}svg{width:77px;stroke:var(--blue);stroke-width:1.4;fill:none}
+button{background:none;color:inherit;font:inherit;cursor:pointer;border:none;padding:0}button:hover,button.active{color:var(--sun)}
+nav{margin:24px 0 9px;gap:0}nav button{font:19px Georgia;text-align:left;border-left:1px solid var(--line);padding:5px 12px}nav small{display:block;margin-bottom:4px}nav button{white-space:nowrap}
+.map{position:relative;height:clamp(93px,14vh,165px);background:#0c222c}.map img{height:100%;width:100%;filter:hue-rotate(28deg) saturate(.8)}
+#cursor{position:absolute;left:0;top:0;height:100%;width:2px;background:var(--sun)}#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
+.map:focus-within{outline:2px solid var(--blue)}.controls{padding:17px 0;border-bottom:1px solid var(--line)}
+#play{border-radius:50%;background:var(--blue);width:49px;height:49px;color:#0a2631;display:grid;place-items:center;font-size:20px}
+#restart{color:var(--dim);font-size:23px}.setting{gap:13px}.setting input{accent-color:var(--blue);width:clamp(100px,17vw,220px)}
+#tempoVal{color:var(--blue);font-size:14px;min-width:66px}#reset{font-size:13px;color:var(--dim);text-decoration:underline}
+section{margin-top:24px;display:grid;grid-template-columns: minmax(0,1.6fr) minmax(305px,1fr);gap:30px}
+.scope{background:#0c222c;position:relative;min-height:210px;overflow:hidden;border-radius:6px}canvas{position:absolute;width:100%;height:100%}.scope small{position:absolute;left:14px;top:12px;background:#091820d9;padding:3px 8px;border-radius:4px}
+p{color:#b3cad4;font-size:15px;margin-top:9px}.buttons{justify-content:start;gap:12px;flex-wrap:wrap;margin-top:18px}
+.buttons button{border:1px solid #62808d;border-radius:30px;padding:10px 17px;font-size:14px}#magic{background:var(--blue);color:#081820;border-color:transparent}#magic[aria-pressed=true]{background:var(--sun)}
+#status{color:var(--sun);font-size:13px;min-height:22px}details{margin-top:22px;border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;color:var(--dim);font-size:14px}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:18px}.scope{min-height:150px}nav small{display:none}nav button{font-size:16px;padding:4px 5px}nav button:first-child{min-width:76px}.controls{flex-wrap:wrap}.setting{flex:1}.setting input{flex:1}svg{width:50px}main{margin:22px auto}#play{width:42px;height:42px}.buttons button{padding:10px 13px}}
+</style>
+<main><header><div><div class="caps">Canopy &nbsp; / &nbsp; Study 02</div><h1>It’s Snowing!</h1></div>
+<svg viewBox="-40 -40 80 80" aria-hidden="true"><defs><path id="ray" d="M0 0V-37M-7-27L0-20L7-27M-6-16L0-10L6-16"/></defs><use href="#ray"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/></svg></header>
+<nav><button>First call</button><button>It’s Snowing!</button><button>Motion</button></nav>
+<div class="map"><img src="data:image/jpeg;base64,@MAP@" alt="Score overview at the original tempo"><div id="cursor"></div><input id="seek" aria-label="Seek" type="range" min="0" step=".01" value="0"></div>
+<div class="controls"><div class="row"><button id="play" aria-label="Play">▶</button><button id="restart" aria-label="Restart">↺</button><time></time></div>
+<div class="setting"><label for="tempo">Tempo</label><input id="tempo" type="range" min="84" max="144" step="1" value="108"><output id="tempoVal"></output><button id="reset">Reset</button></div></div>
+<section><div class="scope"><canvas width="1000" height="340"></canvas><small id="scopeLabel">Live spectrum &nbsp; / &nbsp; Press play</small></div>
+<div><div class="caps">Part III &nbsp; / &nbsp; Motion</div><h2>Hold the notes still</h2>
+<p>Listen for the tune inside the water. Magic Pause holds the pitches while the forest and the clock keep going. Release it to rejoin the phrase.</p>
+<div class="buttons"><button id="try">Hear the phrase</button><button id="magic" aria-pressed="false">Magic Pause</button></div><p id="status" aria-live="polite"></p></div></section>
+<details><summary>How to listen</summary><p>The top picture follows the original score. The lower picture draws what you hear as it happens. High sounds sit at the top. Brighter bands are louder.</p>
+<p>The middle section follows the first 77 seconds of your recording. I kept the timing of the voice and interpreted the guitar in D, including the shift from F sharp to F natural near the end. The tempo slider stretches the performance while preserving pitch.</p>
+<p>In Motion, five bands of wind and water start at the opening pitches. Their centers follow the melody and chords. As they move, each band narrows. When they settle, the bands widen and blend back into the forest. Try Magic Pause for three seconds, then release. The birds and rain keep their own pace.</p></details></main>
+<script id="source" type="text/plain">
+@ENGINE@
+class Live extends AudioWorkletProcessor{
+ constructor(){super();this.tick=0;this.port.onmessage=({data:d})=>{
+ if(d.score)this.e=new Snow(d.score,d.song,d.field)
+ if(d.seek!=null)this.e.seek(d.seek)
+ if(d.bpm)this.e.bpm=d.bpm
+ if(d.hold!=null)this.e.hold=d.hold
+ if(d.play!=null)this.on=d.play
+ }}
+ process(_,out){if(this.on&&this.e){this.e.block(...out[0]);if(++this.tick%12===0)this.port.postMessage(this.e.t)}return true}
+}
+registerProcessor('snow',Live)
+</script>
+<script>
+const score=@SCORE@, $=s=>document.querySelector(s),play=$('#play'),magic=$('#magic'),seek=$('#seek'),tempo=$('#tempo')
+const starts=[0,score.intro,score.woods,score.end],tabs=[...document.querySelectorAll('nav button')]
+let started=false,t=0,bpm=score.bpm,playing=false,hold=false,ctx,node,ready,analyser,loading=false
+const fmt=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
+const send=d=>node?.port.postMessage(d)
+const canvas=$('canvas'),g=canvas.getContext('2d'),freq=new Float32Array(2048)
+async function decode(text){
+ const a=await ctx.decodeAudioData(Uint8Array.from(atob(text),c=>c.charCodeAt(0)).buffer)
+ const l=a.getChannelData(0),r=a.getChannelData(1),z=new Float32Array(l.length*2)
+ for(let i=0;i<l.length;i++){z[i*2]=l[i];z[i*2+1]=r[i]}
+ return z
+}
+async function setup(){
+ const source=$('#source').textContent
+ let threaded=false
+ try{await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(source));threaded=true}catch(e){console.info('Using local audio callback')}
+ const [song,field]=await Promise.all([decode('@SONG@'),decode('@FIELD@')])
+ if(threaded){
+ node=new AudioWorkletNode(ctx,'snow',{numberOfInputs:0,outputChannelCount:[2]})
+ node.port.postMessage({score,song,field},[song.buffer,field.buffer])
+ }else{
+ const Engine=Function(source.split('class Live extends')[0]+';return Snow')()
+ const engine=new Engine(score,song,field)
+ node=ctx.createScriptProcessor(2048,0,2)
+ let running=false
+ node.port={postMessage(d){
+ if(d.seek!=null)engine.seek(d.seek)
+ if(d.bpm)engine.bpm=d.bpm
+ if(d.hold!=null)engine.hold=d.hold
+ if(d.play!=null)running=d.play}}
+ node.onaudioprocess=e=>{if(running){engine.block(e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1));node.port.onmessage({data:engine.t})}}
+ }
+ node.port.onmessage=e=>{if(playing){t=Math.min(score.end,e.data);if(t>=score.end){playing=false;send({play:false})}draw()}}
+ analyser=ctx.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=.42
+ node.connect(analyser).connect(ctx.destination)
+}
+async function run(at){
+ t=at>=score.end?0:at;playing=true;loading=!node;draw()
+ try{
+ ctx??=new AudioContext({sampleRate:48000});await ctx.resume()
+ ready??=setup();await ready;loading=false
+ send({seek:t,bpm,hold,play:playing});draw()
+ }catch(e){console.error(e);playing=loading=false;draw();$('#status').textContent='Open this file in Chrome with audio enabled.'}
+}
+function draw(){
+ seek.value=t;$('#cursor').style.left=t/score.end*100+'%'
+ play.textContent=loading?'…':playing?'Ⅱ':'▶';play.setAttribute('aria-label',playing?'Pause':'Play')
+ $('time').textContent=fmt(t*108/bpm)+' / '+fmt(score.end*108/bpm)
+ $('#tempoVal').textContent=bpm+' BPM'
+ tabs.forEach((b,i)=>b.classList.toggle('active',t>=starts[i]&&t<starts[i+1]))
+ magic.textContent=hold?'Release notes':'Magic Pause';magic.setAttribute('aria-pressed',hold)
+ $('#status').textContent=hold?'Pitches held · '+(playing?'Forest playing':'Playback paused'):t<score.woods?'Magic Pause jumps to the listening test.':t<score.woods+12.8?'Opening pitches in the water':t>score.woods+87?'The forest settles':'Following the melody'
+ $('#scopeLabel').textContent='Live spectrum   /   '+(playing?'Now playing':'Press play')
+}
+function jump(at){hold=false;run(at)}
+tabs.forEach((b,i)=>{b.style.width=100*(starts[i+1]-starts[i])/score.end+'%';b.innerHTML='<small>'+fmt(starts[i])+'</small>'+b.textContent;b.onclick=()=>jump(starts[i])})
+play.onclick=()=>{if(playing){playing=false;send({play:false});draw()}else if(node&&t<score.end){ctx.resume();playing=true;send({play:true});draw()}else run(t)}
+$('#restart').onclick=()=>jump(0)
+$('#try').onclick=()=>jump(score.woods+10)
+magic.onclick=()=>{hold=!hold;if(t<score.woods||t>=score.woods+87)run(score.woods+15);else{send({hold});draw()}}
+seek.max=score.end;seek.oninput=()=>{t=+seek.value;if(t<score.woods)hold=false;send({seek:t,hold});draw()}
+tempo.value=bpm;tempo.oninput=()=>{bpm=+tempo.value;send({bpm});tabs.forEach((b,i)=>b.firstChild.textContent=fmt(starts[i]*108/bpm));draw()}
+$('#reset').onclick=()=>{tempo.value=score.bpm;tempo.oninput()}
+const image=new Image();image.onload=()=>{if(!playing){g.globalAlpha=.45;g.drawImage(image,0,0,1000,340);g.globalAlpha=1}};image.src=$('.map img').src
+function trace(){
+ if(playing&&analyser){
+ if(!started){g.clearRect(0,0,1000,340);started=true}
+ analyser.getFloatFrequencyData(freq);g.drawImage(canvas,-5,0)
+ const strip=g.createImageData(5,340)
+ for(let y=0;y<340;y++){
+ const k=12000*Math.pow(55/12000,y/339)*4096/48000,i=Math.floor(k)
+ const v=Math.max(0,Math.min(1,(freq[i]+(freq[i+1]-freq[i])*(k-i)+85)/55))
+ for(let j=0;j<5;j++){let a=(5*y+j)*4;strip.data[a]=8+245*v*v;strip.data[a+1]=24+206*v;strip.data[a+2]=32+209*Math.sin(1.92*v);strip.data[a+3]=255}
+ }g.putImageData(strip,995,0)
+ }requestAnimationFrame(trace)
+}
+draw();trace()
+</script></html>
